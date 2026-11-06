@@ -213,7 +213,7 @@ export default function PanelMiCiudad() {
                 className="w-full mt-2 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500" />
             )}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">Horario</label>
               <input type="text" value={form.horario} onChange={e => setForm(f => ({ ...f, horario: e.target.value }))}

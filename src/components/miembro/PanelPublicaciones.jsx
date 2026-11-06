@@ -119,7 +119,7 @@ export default function PanelPublicaciones() {
         <h3 className="font-semibold text-gray-700 mb-4">
           {editandoId ? 'Editar publicación' : 'Nueva publicación'}
         </h3>
-        <div className="grid grid-cols-[120px_1fr] gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-[120px_minmax(0,1fr)] gap-4 mb-4">
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">Imagen</label>
             <div
@@ -162,7 +162,7 @@ export default function PanelPublicaciones() {
                 <input type="text" value={form.enlace}
                   onChange={e => setForm(f => ({ ...f, enlace: e.target.value }))}
                   placeholder="https://... o sube un documento"
-                  className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                  className="flex-1 min-w-0 border border-gray-300 rounded px-2 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500" />
                 <button type="button" onClick={() => inputDocumento.current?.click()} disabled={subiendoDoc}
                   className="shrink-0 border border-gray-300 text-gray-600 px-3 py-1.5 rounded text-xs hover:bg-gray-50 disabled:opacity-50">
                   {subiendoDoc ? 'Subiendo...' : 'Subir documento'}
@@ -199,7 +199,7 @@ export default function PanelPublicaciones() {
           {publicaciones.length === 0 ? (
             <div className="text-center py-8 text-gray-400 bg-white rounded-lg border border-gray-200">No hay publicaciones</div>
           ) : publicaciones.map(pub => (
-            <div key={pub.id} className="flex items-center gap-4 bg-white rounded-lg border border-gray-200 p-3">
+            <div key={pub.id} className="flex items-center gap-3 sm:gap-4 bg-white rounded-lg border border-gray-200 p-3">
               <div className="w-14 h-14 rounded bg-gray-100 overflow-hidden shrink-0 flex items-center justify-center">
                 {pub.imagen_url && <img src={pub.imagen_url} alt="" className="w-full h-full object-contain" />}
               </div>
@@ -207,7 +207,7 @@ export default function PanelPublicaciones() {
                 <p className="text-sm font-medium text-gray-800 truncate">{pub.titulo}</p>
                 <p className="text-xs text-gray-500 truncate">{pub.extracto}</p>
               </div>
-              <span className="text-xs text-gray-400 shrink-0">
+              <span className="hidden sm:inline text-xs text-gray-400 shrink-0">
                 {new Date(pub.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' })}
               </span>
               <div className="flex gap-3 shrink-0">

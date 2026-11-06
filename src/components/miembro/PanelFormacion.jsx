@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import logo from '../../assets/logo-servidores.jpg'
+import EncabezadoPanel from '../ui/EncabezadoPanel'
 import API_URL from '../../config.js'
+import Pestanas from '../ui/Pestanas'
 
 export default function PanelFormacion({ embebido = false }) {
   const [pendientes, setPendientes] = useState([])
@@ -413,53 +414,34 @@ export default function PanelFormacion({ embebido = false }) {
   return (
     <div className={embebido ? '' : 'min-h-screen bg-gray-50'}>
       {!embebido && (
-        <div className="bg-blue-800 text-white py-3 px-4 shadow-md">
-          <div className="max-w-4xl mx-auto flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <img src={logo} alt="Logo" className="w-8 h-8 rounded-full object-cover" />
-              <div>
-                <h1 className="text-base font-bold">Responsable de Formación</h1>
-                <p className="text-xs text-blue-200">{sesion.ciudad}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-xs text-blue-200">{sesion.nombre}</span>
-              <div className="flex bg-blue-900 rounded-lg overflow-hidden">
-                <button className="text-xs px-3 py-1.5 text-white font-medium bg-blue-600">Panel de formación</button>
-                <button onClick={() => navigate('/mi-perfil')} className="text-xs px-3 py-1.5 text-blue-200 hover:text-white hover:bg-blue-700">Mi perfil</button>
-              </div>
-              <button onClick={cerrarSesion} className="text-xs text-blue-200 hover:text-white">Cerrar sesión</button>
-            </div>
-          </div>
-        </div>
+        <EncabezadoPanel
+          titulo="Responsable de Formación"
+          subtitulo={sesion.ciudad}
+          usuario={sesion.nombre}
+          pestañas={[{ key: 'formacion', label: 'Panel de formación' }, { key: 'perfil', label: 'Mi perfil' }]}
+          activa="formacion"
+          onCambiar={(k) => k === 'perfil' && navigate('/mi-perfil')}
+          acciones={[{ label: 'Cerrar sesión', icono: '↪', onClick: cerrarSesion }]}
+        />
       )}
 
       <div className={embebido ? '' : 'max-w-4xl mx-auto px-4 py-6'}>
         {mensaje && <div className="mb-4 text-sm text-center py-2 bg-white border rounded-lg">{mensaje}</div>}
 
         {/* Pestañas */}
-        <div className="flex gap-1 mb-4 bg-gray-200 rounded-lg p-1 w-fit">
-          <button onClick={() => setPestaña('pendientes')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${pestaña === 'pendientes' ? 'bg-white text-blue-800 shadow' : 'text-gray-600 hover:text-gray-800'}`}>
-            Verificación de requisitos
-            {pendientes.length > 0 && <span className="ml-2 bg-yellow-400 text-yellow-900 text-xs px-1.5 py-0.5 rounded-full">{pendientes.length}</span>}
-          </button>
-          <button onClick={() => setPestaña('formacion')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${pestaña === 'formacion' ? 'bg-white text-blue-800 shadow' : 'text-gray-600 hover:text-gray-800'}`}>
-            Pendientes por formación
-            {cumpleRequisitos.length > 0 && <span className="ml-2 bg-blue-400 text-white text-xs px-1.5 py-0.5 rounded-full">{cumpleRequisitos.length}</span>}
-          </button>
-          <button onClick={() => setPestaña('consejo')}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${pestaña === 'consejo' ? 'bg-white text-blue-800 shadow' : 'text-gray-600 hover:text-gray-800'}`}>
-            Pendiente Concepto Consejo
-            {aprobadosFormacion.length > 0 && <span className="ml-2 bg-purple-400 text-white text-xs px-1.5 py-0.5 rounded-full">{aprobadosFormacion.length}</span>}
-          </button>
-          <button onClick={() => { setPestaña('consagracion'); setSeleccionadosConsagracion([]); setFechaCeremonia('') }}
-            className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${pestaña === 'consagracion' ? 'bg-white text-blue-800 shadow' : 'text-gray-600 hover:text-gray-800'}`}>
-            Pendiente Consagración
-            {aprobadosConsagracion.length > 0 && <span className="ml-2 bg-green-500 text-white text-xs px-1.5 py-0.5 rounded-full">{aprobadosConsagracion.length}</span>}
-          </button>
-        </div>
+        <Pestanas
+          opciones={[
+            { key: 'pendientes', label: 'Verificación de requisitos', badge: pendientes.length, badgeClase: 'bg-yellow-400 text-yellow-900' },
+            { key: 'formacion', label: 'Pendientes por formación', badge: cumpleRequisitos.length, badgeClase: 'bg-blue-400 text-white' },
+            { key: 'consejo', label: 'Pendiente Concepto Consejo', badge: aprobadosFormacion.length, badgeClase: 'bg-purple-400 text-white' },
+            { key: 'consagracion', label: 'Pendiente Consagración', badge: aprobadosConsagracion.length, badgeClase: 'bg-green-500 text-white' },
+          ]}
+          activa={pestaña}
+          onCambiar={(k) => {
+            setPestaña(k)
+            if (k === 'consagracion') { setSeleccionadosConsagracion([]); setFechaCeremonia('') }
+          }}
+        />
 
         {cargando ? (
           <div className="text-center py-12 text-gray-400">Cargando...</div>
@@ -645,56 +627,102 @@ function TablaAspirantes({ registros, ciudad, calcularEdad, calcularMeses, onSel
     )
   }
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <table className="w-full text-sm">
-        <thead className="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
-            <th className="text-left px-4 py-3 font-medium text-gray-600">Edad</th>
-            <th className="text-left px-4 py-3 font-medium text-gray-600">Meses de servicio</th>
-            <th className="text-left px-4 py-3 font-medium text-gray-600">Fecha registro</th>
-            <th className="text-left px-4 py-3 font-medium text-gray-600">Acción</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {registros.map(r => {
-            const edad = calcularEdad(r.fecha_nacimiento)
-            const meses = calcularMeses(r.fecha_inicio_servicio)
-            const { texto, alerta, repite } = textoBoton(r)
-            return (
-              <tr key={r.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3">
-                  <p className="font-medium text-gray-800">{[r.primer_nombre, r.primer_apellido].filter(Boolean).join(' ')}</p>
-                  <p className="text-xs text-gray-400">{r.numero_identificacion}</p>
-                  <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full ${r.estado_consagracion === 'paciente' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
-                    → {r.estado_consagracion === 'paciente' ? 'Servita' : 'Paciente'}
-                  </span>
-                  {repite && <span className="inline-block mt-1 ml-1 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">⚠️ No pasó formación anterior</span>}
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`text-sm font-medium ${typeof edad === 'number' && edad < 18 ? 'text-red-600' : 'text-gray-700'}`}>
-                    {edad} años
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`text-sm font-medium ${meses !== null && meses < 6 ? 'text-red-600' : 'text-gray-700'}`}>
-                    {meses !== null ? `${meses} meses` : '—'}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-xs text-gray-500">
-                  {new Date(r.created_at).toLocaleDateString('es-CO')}
-                </td>
-                <td className="px-4 py-3">
-                  <button onClick={() => onSeleccionar(r)}
-                    className={`text-xs font-medium px-3 py-1.5 rounded-lg ${alerta ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}>
-                    {texto}
-                  </button>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+    <>
+    {/* Celular: tarjetas */}
+    <div className="md:hidden space-y-2">
+      {registros.map(r => {
+        const edad = calcularEdad(r.fecha_nacimiento)
+        const meses = calcularMeses(r.fecha_inicio_servicio)
+        const { texto, alerta, repite } = textoBoton(r)
+        return (
+          <div key={r.id} className="bg-white rounded-lg border border-gray-200 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium text-gray-800 text-sm">{[r.primer_nombre, r.primer_apellido].filter(Boolean).join(' ')}</p>
+                <p className="text-xs text-gray-400">{r.numero_identificacion}</p>
+              </div>
+              <span className={`shrink-0 text-xs px-2 py-0.5 rounded-full ${r.estado_consagracion === 'paciente' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                → {r.estado_consagracion === 'paciente' ? 'Servita' : 'Paciente'}
+              </span>
+            </div>
+            {repite && <span className="inline-block mt-2 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">⚠️ No pasó formación anterior</span>}
+            <dl className="grid grid-cols-3 gap-2 mt-3 text-xs">
+              <div>
+                <dt className="text-gray-400">Edad</dt>
+                <dd className={`font-medium ${typeof edad === 'number' && edad < 18 ? 'text-red-600' : 'text-gray-700'}`}>{edad} años</dd>
+              </div>
+              <div>
+                <dt className="text-gray-400">Servicio</dt>
+                <dd className={`font-medium ${meses !== null && meses < 6 ? 'text-red-600' : 'text-gray-700'}`}>{meses !== null ? `${meses} meses` : '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-gray-400">Registro</dt>
+                <dd className="font-medium text-gray-700">{new Date(r.created_at).toLocaleDateString('es-CO')}</dd>
+              </div>
+            </dl>
+            <button onClick={() => onSeleccionar(r)}
+              className={`w-full mt-3 text-sm font-medium px-3 py-2 rounded-lg ${alerta ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}>
+              {texto}
+            </button>
+          </div>
+        )
+      })}
     </div>
+
+    {/* Tablet y escritorio: tabla */}
+    <div className="hidden md:block bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm [&_th]:whitespace-nowrap">
+          <thead className="bg-gray-50 border-b border-gray-200">
+            <tr>
+              <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
+              <th className="text-left px-4 py-3 font-medium text-gray-600">Edad</th>
+              <th className="text-left px-4 py-3 font-medium text-gray-600">Meses de servicio</th>
+              <th className="text-left px-4 py-3 font-medium text-gray-600">Fecha registro</th>
+              <th className="text-left px-4 py-3 font-medium text-gray-600">Acción</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {registros.map(r => {
+              const edad = calcularEdad(r.fecha_nacimiento)
+              const meses = calcularMeses(r.fecha_inicio_servicio)
+              const { texto, alerta, repite } = textoBoton(r)
+              return (
+                <tr key={r.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    <p className="font-medium text-gray-800">{[r.primer_nombre, r.primer_apellido].filter(Boolean).join(' ')}</p>
+                    <p className="text-xs text-gray-400">{r.numero_identificacion}</p>
+                    <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full ${r.estado_consagracion === 'paciente' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>
+                      → {r.estado_consagracion === 'paciente' ? 'Servita' : 'Paciente'}
+                    </span>
+                    {repite && <span className="inline-block mt-1 ml-1 text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded-full">⚠️ No pasó formación anterior</span>}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`text-sm font-medium ${typeof edad === 'number' && edad < 18 ? 'text-red-600' : 'text-gray-700'}`}>
+                      {edad} años
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <span className={`text-sm font-medium ${meses !== null && meses < 6 ? 'text-red-600' : 'text-gray-700'}`}>
+                      {meses !== null ? `${meses} meses` : '—'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-gray-500">
+                    {new Date(r.created_at).toLocaleDateString('es-CO')}
+                  </td>
+                  <td className="px-4 py-3">
+                    <button onClick={() => onSeleccionar(r)}
+                      className={`text-xs font-medium px-3 py-1.5 rounded-lg ${alerta ? 'bg-amber-100 text-amber-700 hover:bg-amber-200' : 'bg-blue-100 text-blue-700 hover:bg-blue-200'}`}>
+                      {texto}
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </>
   )
 }

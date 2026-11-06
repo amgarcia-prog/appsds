@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import logo from '../../assets/logo-servidores.jpg'
+import EncabezadoPanel from '../ui/EncabezadoPanel'
 import API_URL from '../../config.js'
 import DetalleRegistro from './DetalleRegistro'
 import BusquedaAvanzada from './BusquedaAvanzada'
@@ -120,52 +120,22 @@ export default function PanelAdmin() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-blue-800 text-white py-3 px-4 shadow-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={logo} alt="Logo" className="w-8 h-8 rounded-full object-cover" />
-            <div>
-              <h1 className="text-base font-bold">Panel de Administración</h1>
-              <p className="text-xs text-blue-200">Servidores del Servidor</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-4">
-            <button onClick={() => setVista('lista')}
-              className={`text-sm ${vista === 'lista' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Lista
-            </button>
-            <button onClick={() => setVista('busqueda')}
-              className={`text-sm ${vista === 'busqueda' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Búsqueda avanzada
-            </button>
-            <button onClick={() => setVista('puntos')}
-              className={`text-sm ${vista === 'puntos' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Puntos de servicio
-            </button>
-            <button onClick={() => setVista('junta')}
-              className={`text-sm ${vista === 'junta' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Aprobación consagraciones
-              {pendientesJunta > 0 && <span className="ml-2 bg-orange-400 text-white text-xs px-1.5 py-0.5 rounded-full">{pendientesJunta}</span>}
-            </button>
-            <button onClick={() => setVista('consejo')}
-              className={`text-sm ${vista === 'consejo' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Consejos
-            </button>
-            <button onClick={() => setVista('publicaciones')}
-              className={`text-sm ${vista === 'publicaciones' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Publicaciones
-            </button>
-            <button onClick={() => setVista('lectio')}
-              className={`text-sm ${vista === 'lectio' ? 'text-white font-medium' : 'text-blue-200 hover:text-white'}`}>
-              Lectio del Servicio
-            </button>
-            <button onClick={cerrarSesion} className="text-xs text-blue-200 hover:text-white ml-4">
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </div>
+      <EncabezadoPanel
+        titulo="Panel de Administración"
+        subtitulo="Servidores del Servidor"
+        pestañas={[
+          { key: 'lista', label: 'Lista' },
+          { key: 'busqueda', label: 'Búsqueda avanzada' },
+          { key: 'puntos', label: 'Puntos de servicio' },
+          { key: 'junta', label: 'Aprobación consagraciones', badge: pendientesJunta },
+          { key: 'consejo', label: 'Consejos' },
+          { key: 'publicaciones', label: 'Publicaciones' },
+          { key: 'lectio', label: 'Lectio del Servicio' },
+        ]}
+        activa={vista}
+        onCambiar={setVista}
+        acciones={[{ label: 'Cerrar sesión', icono: '↪', onClick: cerrarSesion }]}
+      />
 
       {vista === 'busqueda' && <BusquedaAvanzada />}
       {vista === 'puntos' && <PuntosServicio />}
@@ -231,9 +201,41 @@ export default function PanelAdmin() {
         {cargando ? (
           <div className="text-center py-12 text-gray-500">Cargando registros...</div>
         ) : (
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <>
+          {/* Móvil: tarjetas */}
+          <div className="md:hidden space-y-2">
+            {registrosFiltrados.length === 0 ? (
+              <div className="text-center py-8 text-gray-400 bg-white rounded-lg border border-gray-200">No hay registros que coincidan</div>
+            ) : registrosFiltrados.map(r => (
+              <button key={r.id} onClick={() => setRegistroSeleccionado(r)}
+                className="w-full text-left bg-white rounded-lg border border-gray-200 p-4 hover:bg-gray-50">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium text-gray-800 text-sm truncate">
+                      {[r.primer_nombre, r.primer_apellido].filter(Boolean).join(' ')}
+                    </p>
+                    <p className="text-xs text-gray-400 truncate">{r.correo_electronico}</p>
+                  </div>
+                  <span className="text-xs text-gray-400 shrink-0">{new Date(r.created_at).toLocaleDateString('es-CO')}</span>
+                </div>
+                <p className="text-xs text-gray-600 mt-2">
+                  {[r.ciudad_donde_sirve || r.ciudad_servicio, r.pais_servicio || r.pais_residencia].filter(Boolean).join(', ')}
+                  {r.estado_consagracion && <span className="capitalize"> · {r.estado_consagracion}</span>}
+                </p>
+                <div className="flex items-center justify-between gap-3 mt-2">
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${ESTADOS_COLORES[r.estado_proceso]}`}>
+                    {ESTADOS_LABELS[r.estado_proceso]}
+                  </span>
+                  <span className="text-blue-600 text-xs font-medium shrink-0">Ver detalle →</span>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Tablet y escritorio: tabla */}
+          <div className="hidden md:block bg-white rounded-lg border border-gray-200 overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm [&_th]:whitespace-nowrap">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
                     <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre</th>
@@ -282,6 +284,7 @@ export default function PanelAdmin() {
               </table>
             </div>
           </div>
+          </>
         )}
       </div>}
     </div>

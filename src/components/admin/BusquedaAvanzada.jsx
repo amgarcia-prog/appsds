@@ -312,7 +312,7 @@ export default function BusquedaAvanzada({ authHeaders, esPilar = false }) {
           <Input label="Correo electrónico" campo="correoElectronico" />
           <Select label="País de residencia" campo="paisResidencia" opciones={PAISES.map(p => [p, p])} />
           <Input label="Ciudad de residencia" campo="ciudadServicio" />
-          <div className="grid grid-cols-2 gap-2">
+          <div className="col-span-2 sm:col-span-1 grid grid-cols-2 gap-2">
             <Input label="Registrado desde" campo="fechaDesde" tipo="date" />
             <Input label="Hasta" campo="fechaHasta" tipo="date" />
           </div>
@@ -377,7 +377,7 @@ export default function BusquedaAvanzada({ authHeaders, esPilar = false }) {
 
           {/* Tabla de resultados */}
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm [&_th]:whitespace-nowrap">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   {columnasVisibles.map(col => (

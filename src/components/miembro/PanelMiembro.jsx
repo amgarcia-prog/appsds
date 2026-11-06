@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import logo from '../../assets/logo-servidores.jpg'
+import EncabezadoPanel from '../ui/EncabezadoPanel'
 import SelectorCiudad from '../ui/SelectorCiudad'
 import API_URL from '../../config.js'
 import PanelFormacion from './PanelFormacion'
@@ -16,6 +16,7 @@ import PanelCumpleanos from './PanelCumpleanos'
 import PanelPublicaciones from './PanelPublicaciones'
 import PanelMiCiudad from './PanelMiCiudad'
 import PanelLectioServicio from './PanelLectioServicio'
+import Pestanas from '../ui/Pestanas'
 
 const PAISES = [
   'Argentina', 'Bolivia', 'Chile', 'Colombia', 'Costa Rica',
@@ -321,112 +322,46 @@ export default function PanelMiembro() {
   const mesesDesdeConsagracionPaciente = esPacienteConsagrado ? calcularAnosDesdeConsagracion() : null
   const cumple3Anos = mesesDesdeConsagracionPaciente !== null && mesesDesdeConsagracionPaciente >= 36
 
+  const roles = sesion.roles || []
+  const esCoordinadorPrincipal = datos.responsabilidades_consejo?.includes('Coordinador principal del consejo')
+  const esOrganizacional = datos.responsabilidades_pilar?.includes('Organizacional')
+  const pestañasPanel = [
+    { key: 'perfil', label: 'Mi perfil' },
+    ...(roles.includes('responsable_formacion') ? [{ key: 'formacion', label: 'Formación' }] : []),
+    ...(roles.includes('responsable_obras') ? [{ key: 'obras', label: 'Obras y servicios' }] : []),
+    ...(roles.includes('coordinador_consejo') ? [{ key: 'consejo', label: 'Responsabilidades consejo' }] : []),
+    ...(esCoordinadorPrincipal ? [{ key: 'gestion_consejo', label: 'Gestión del consejo' }, { key: 'cumpleanos', label: 'Cumpleaños' }] : []),
+    ...(esOrganizacional ? [
+      { key: 'aprobaciones', label: 'Aprobación consagraciones' },
+      { key: 'puntos', label: 'Puntos de servicio' },
+      { key: 'consejos_org', label: 'Consejos' },
+      { key: 'pilares', label: 'Responsabilidades y ciudades de pilares' },
+    ] : []),
+    ...(roles.includes('responsable_financiero') ? [{ key: 'financiero', label: 'Financiero' }] : []),
+    ...(roles.includes('responsable_comunicaciones') ? [{ key: 'publicaciones', label: 'Publicaciones' }, { key: 'lectio', label: 'Lectio del Servicio' }] : []),
+    ...(roles.includes('responsable_comunicaciones_ciudad') ? [{ key: 'mi_ciudad', label: 'Ciudad Web' }] : []),
+    ...(datos.estado_consagracion === 'pilar' ? [{ key: 'correos', label: 'Búsqueda avanzada' }] : []),
+  ]
+
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-blue-800 text-white py-3 px-4 shadow-md sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={logo} alt="Logo" className="w-8 h-8 rounded-full object-cover" />
-            <h1 className="text-base font-bold">Mi perfil</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-xs text-blue-200">{sesion.nombre}</span>
-            {(sesion.roles?.includes('responsable_formacion') || sesion.roles?.includes('responsable_obras') || sesion.roles?.includes('coordinador_consejo') || sesion.roles?.includes('responsable_financiero') || sesion.roles?.includes('responsable_comunicaciones') || sesion.roles?.includes('responsable_comunicaciones_ciudad') || datos?.estado_consagracion === 'pilar' || datos?.responsabilidades_consejo?.includes('Coordinador principal del consejo') || datos?.responsabilidades_pilar?.includes('Organizacional')) && (
-              <div className="flex bg-blue-900 rounded-lg overflow-hidden">
-                <button onClick={() => setPanelTab('perfil')}
-                  className={`text-xs px-3 py-1.5 ${panelTab === 'perfil' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                  Mi perfil
-                </button>
-                {sesion.roles?.includes('responsable_formacion') && (
-                  <button onClick={() => setPanelTab('formacion')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'formacion' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Formación
-                  </button>
-                )}
-                {sesion.roles?.includes('responsable_obras') && (
-                  <button onClick={() => setPanelTab('obras')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'obras' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Obras y servicios
-                  </button>
-                )}
-                {sesion.roles?.includes('coordinador_consejo') && (
-                  <button onClick={() => setPanelTab('consejo')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'consejo' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Responsabilidades consejo
-                  </button>
-                )}
-                {datos?.responsabilidades_consejo?.includes('Coordinador principal del consejo') && (<>
-                  <button onClick={() => setPanelTab('gestion_consejo')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'gestion_consejo' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Gestión del consejo
-                  </button>
-                  <button onClick={() => setPanelTab('cumpleanos')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'cumpleanos' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Cumpleaños
-                  </button>
-                </>)}
-                {datos?.responsabilidades_pilar?.includes('Organizacional') && (<>
-                  <button onClick={() => setPanelTab('aprobaciones')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'aprobaciones' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Aprobación consagraciones
-                  </button>
-                  <button onClick={() => setPanelTab('puntos')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'puntos' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Puntos de servicio
-                  </button>
-                  <button onClick={() => setPanelTab('consejos_org')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'consejos_org' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Consejos
-                  </button>
-                  <button onClick={() => setPanelTab('pilares')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'pilares' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Responsabilidades y ciudades de pilares
-                  </button>
-                </>)}
-                {sesion.roles?.includes('responsable_financiero') && (
-                  <button onClick={() => setPanelTab('financiero')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'financiero' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Financiero
-                  </button>
-                )}
-                {sesion.roles?.includes('responsable_comunicaciones') && (
-                  <button onClick={() => setPanelTab('publicaciones')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'publicaciones' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Publicaciones
-                  </button>
-                )}
-                {sesion.roles?.includes('responsable_comunicaciones') && (
-                  <button onClick={() => setPanelTab('lectio')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'lectio' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Lectio del Servicio
-                  </button>
-                )}
-                {sesion.roles?.includes('responsable_comunicaciones_ciudad') && (
-                  <button onClick={() => setPanelTab('mi_ciudad')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'mi_ciudad' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Ciudad Web
-                  </button>
-                )}
-                {datos?.estado_consagracion === 'pilar' && (
-                  <button onClick={() => setPanelTab('correos')}
-                    className={`text-xs px-3 py-1.5 ${panelTab === 'correos' ? 'bg-blue-600 text-white font-medium' : 'text-blue-200 hover:text-white hover:bg-blue-700'}`}>
-                    Búsqueda avanzada
-                  </button>
-                )}
-              </div>
-            )}
-            <button onClick={() => setModalClave(true)} className="text-xs text-blue-200 hover:text-white">🔑 Clave</button>
-            <button onClick={cerrarSesion} className="text-xs text-blue-200 hover:text-white">Cerrar sesión</button>
-          </div>
-        </div>
-      </div>
+      <EncabezadoPanel
+        titulo="Mi perfil"
+        usuario={sesion.nombre}
+        pestañas={pestañasPanel}
+        activa={panelTab}
+        onCambiar={setPanelTab}
+        acciones={[
+          { label: 'Cambiar clave', icono: '🔑', onClick: () => setModalClave(true) },
+          { label: 'Cerrar sesión', icono: '↪', onClick: cerrarSesion },
+        ]}
+      />
 
       {/* Modal cambiar clave */}
       {modalClave && <CambiarClave sesion={sesion} API_URL={API_URL} onCerrar={() => setModalClave(false)} />}
 
       {panelTab === 'formacion' && (
-        <div className="max-w-2xl mx-auto px-4 py-6">
+        <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 py-6">
           <PanelFormacion embebido />
         </div>
       )}
@@ -464,30 +399,27 @@ export default function PanelMiembro() {
 
       {panelTab === 'perfil' && <div className="max-w-2xl mx-auto px-4 py-6">
         {/* Estado del proceso */}
-        <div className="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex items-center justify-between">
-          <div>
+        <div className="bg-white rounded-lg border border-gray-200 p-4 mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
             <p className="text-xs text-gray-500">Estado en la comunidad</p>
             <p className="font-semibold text-gray-800 mt-0.5">{nombre}</p>
           </div>
-          <span className={`text-xs font-medium px-3 py-1 rounded-full ${estadoColor}`}>{estadoLabel}</span>
+          <span className={`self-start sm:self-auto shrink-0 text-xs font-medium px-3 py-1 rounded-full ${estadoColor}`}>{estadoLabel}</span>
         </div>
 
         {/* Pestañas */}
-        <div className="flex gap-1 mb-4 bg-gray-200 rounded-lg p-1 w-fit">
-          {[
+        <Pestanas
+          opciones={[
             { key: 'perfil', label: 'Datos personales' },
             { key: 'contacto', label: 'Contacto' },
             { key: 'academico', label: 'Académico / Laboral' },
             { key: 'medico', label: 'Información médica' },
             ...(mostrarTabConsagracion ? [{ key: 'consagracion', label: `Consagración como ${nivelLabel}` }] : []),
             ...(datos?.estado_consagracion === 'pilar' ? [{ key: 'ciudades', label: 'Ciudades' }] : []),
-          ].map(t => (
-            <button key={t.key} onClick={() => setPestaña(t.key)}
-              className={`px-3 py-2 rounded-md text-xs font-medium transition-colors ${pestaña === t.key ? 'bg-white text-blue-800 shadow' : 'text-gray-600 hover:text-gray-800'}`}>
-              {t.label}
-            </button>
-          ))}
-        </div>
+          ]}
+          activa={pestaña}
+          onCambiar={setPestaña}
+        />
 
         {mensaje && <div className="mb-4 text-sm text-center py-2 bg-white border rounded-lg">{mensaje}</div>}
 
@@ -513,9 +445,9 @@ export default function PanelMiembro() {
                   </div>
                 ) : (
                   <div className="flex gap-2">
-                    <button type="button" onClick={abrirCamara} className="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-medium hover:bg-blue-100 border border-blue-200">📷 Cámara</button>
-                    <label className="px-3 py-1.5 bg-gray-50 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-100 border border-gray-200 cursor-pointer">
-                      🖼 Subir
+                    <button type="button" onClick={abrirCamara} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-medium hover:bg-blue-100 border border-blue-200"><span aria-hidden="true">📷</span>Cámara</button>
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 text-gray-700 rounded-lg text-xs font-medium hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                      <span aria-hidden="true">🖼</span>Subir
                       <input type="file" accept="image/*" onChange={e => subirFotoArchivo(e.target.files[0])} className="hidden" />
                     </label>
                   </div>

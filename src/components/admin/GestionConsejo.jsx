@@ -164,7 +164,7 @@ export default function GestionConsejo() {
           {/* Coordinadores actuales */}
           <div className="bg-white rounded-lg border border-gray-200 p-4 mb-4">
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Coordinadores — {ciudad}</p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {['principal', 'suplente'].map(tipo => {
                 const coord = coordActual(tipo)
                 return (

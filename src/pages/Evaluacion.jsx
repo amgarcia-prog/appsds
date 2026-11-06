@@ -225,24 +225,26 @@ export default function Evaluacion() {
           {Object.values(resultados).sort((a, b) => a.nombre.localeCompare(b.nombre)).map(r => (
             <div key={r.nombre} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
               <h3 className="font-semibold text-gray-800 mb-3">{r.nombre}</h3>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-xs text-gray-400">
-                    <th className="text-left pb-1">Pregunta</th>
-                    <th className="text-center pb-1">Promedio</th>
-                    <th className="text-center pb-1">Autoevaluación</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {PREGUNTAS_AUTO.map((p, i) => (
-                    <tr key={p.key}>
-                      <td className="py-1.5 text-gray-600 pr-4">{p.texto}</td>
-                      <td className="py-1.5 text-center font-semibold text-blue-700">{prom(r[p.key])}</td>
-                      <td className="py-1.5 text-center text-gray-500">{r.auto ? r.auto[p.key] : '-'}</td>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm [&_th]:whitespace-nowrap">
+                  <thead>
+                    <tr className="text-xs text-gray-400">
+                      <th className="text-left pb-1">Pregunta</th>
+                      <th className="text-center pb-1">Promedio</th>
+                      <th className="text-center pb-1">Autoevaluación</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-gray-50">
+                    {PREGUNTAS_AUTO.map((p, i) => (
+                      <tr key={p.key}>
+                        <td className="py-1.5 text-gray-600 pr-4">{p.texto}</td>
+                        <td className="py-1.5 text-center font-semibold text-blue-700">{prom(r[p.key])}</td>
+                        <td className="py-1.5 text-center text-gray-500">{r.auto ? r.auto[p.key] : '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <p className="text-xs text-gray-400 mt-2">{r.p1.length} evaluaciones{r.auto ? ' (incluye autoevaluación)' : ''}</p>
             </div>
           ))}

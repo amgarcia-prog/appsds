@@ -8,3 +8,23 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
 }
+
+/* En celulares, iOS hace zoom al enfocar campos con letra menor a 16px */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Barras de pestañas con scroll horizontal: scrollbar discreta */
+.scroll-delgado {
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-delgado::-webkit-scrollbar {
+  height: 4px;
+}
+.scroll-delgado::-webkit-scrollbar-thumb {
+  background: rgb(0 0 0 / 0.2);
+  border-radius: 9999px;
+}

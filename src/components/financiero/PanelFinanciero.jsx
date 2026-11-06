@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import API_URL from '../../config.js'
+import Pestanas from '../ui/Pestanas'
 
 const H = () => ({ 'x-miembro-id': JSON.parse(localStorage.getItem('miembro_sesion') || '{}').id, 'Content-Type': 'application/json' })
 
@@ -214,10 +215,10 @@ function TabProvidentes() {
         <div className="space-y-2">
           {lista.map(p => (
             <div key={p.id} className="bg-white border border-gray-200 rounded-lg p-3 flex items-start justify-between">
-              <div>
+              <div className="min-w-0">
                 <p className="text-sm font-semibold text-gray-800">{nombre(p)}</p>
                 <p className="text-xs text-gray-400">{p.numero_identificacion}{p.telefono ? ` · ${p.telefono}` : ''}</p>
-                {p.correo && <p className="text-xs text-gray-400">{p.correo}</p>}
+                {p.correo && <p className="text-xs text-gray-400 break-all">{p.correo}</p>}
               </div>
               <div className="flex gap-2 ml-2 flex-shrink-0">
                 <button onClick={() => abrirEditar(p)} className="text-xs text-blue-600 hover:text-blue-800">Editar</button>
@@ -744,16 +745,16 @@ function TabMovimientos() {
               const camposComparar = [['telefono', 'Teléfono'], ['correo', 'Correo'], ['direccion', 'Dirección']]
               const diffs = providente ? camposComparar.filter(([k]) => r[k] && r[k] !== providente[k]) : []
               return (
-                <div key={r.id} className="bg-white border border-amber-200 rounded-lg p-2.5">
-                  <div className="flex items-center justify-between gap-3">
+                <div key={r.id} className="bg-white border border-amber-200 rounded-lg p-3">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-gray-800 truncate">{r.nombre_donante} {r.cedula ? `· CC ${r.cedula}` : ''}</p>
                       {r.concepto && <p className="text-xs text-blue-600 font-medium">{r.concepto}</p>}
-                      <p className="text-xs text-gray-400">
+                      <p className="text-xs text-gray-400 break-words [overflow-wrap:anywhere]">
                         {fmt(r.valor)}{r.telefono ? ` · ${r.telefono}` : ''}{r.correo ? ` · ${r.correo}` : ''}{r.direccion ? ` · ${r.direccion}` : ''}{r.comentario ? ` · ${r.comentario}` : ''}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center justify-end gap-3 sm:gap-2 flex-shrink-0">
                       {r.comprobante_url && <a href={r.comprobante_url} target="_blank" rel="noreferrer" className="text-xs text-blue-500 hover:underline">Ver comprobante</a>}
                       <button onClick={() => setReporteParaRegistrar(r)} className="text-xs bg-blue-600 text-white px-2.5 py-1.5 rounded-lg hover:bg-blue-700">Registrar</button>
                       <button onClick={() => descartarReporte(r.id)} className="text-xs text-gray-400 hover:text-red-500">Descartar</button>
@@ -800,10 +801,10 @@ function TabMovimientos() {
       </div>
 
       {/* Sub-pestañas de cuenta */}
-      <div className="flex gap-1 mb-4 bg-gray-100 rounded-lg p-1">
+      <div className="grid grid-cols-2 sm:flex gap-1 mb-4 bg-gray-100 rounded-lg p-1">
         {CUENTAS.map(c => (
           <button key={c.key} onClick={() => { setCuentaTab(c.key); setSaldoExtracto(localStorage.getItem(`saldo_extracto_${c.key}`) || '') }}
-            className={`flex-1 text-xs py-1.5 rounded-md font-medium transition-colors ${cuentaTab === c.key ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+            className={`flex-1 px-2 text-xs py-2 sm:py-1.5 rounded-md font-medium transition-colors ${cuentaTab === c.key ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
             {c.label}
           </button>
         ))}
@@ -914,7 +915,7 @@ function TabMovimientos() {
             <div className="space-y-2">
               {ingFiltrados.map(i => (
                 <div key={i.id} className={`border rounded-lg p-3 ${cuentaTab === 'banco' && i.revisado ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'}`}>
-                  <div className="flex items-start justify-between">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">{tipoLabel[i.tipo]}</span>
@@ -932,9 +933,9 @@ function TabMovimientos() {
                         {i.editor?.primer_nombre && `Editado: ${i.editor.primer_nombre} ${i.editor.primer_apellido}`}
                       </p>
                     </div>
-                    <div className="ml-2 text-right flex-shrink-0">
+                    <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-2 sm:block sm:border-0 sm:pt-0 sm:ml-2 sm:text-right flex-shrink-0">
                       <p className="text-sm font-bold text-green-700">{fmt(i.valor)}</p>
-                      <div className="flex gap-2 justify-end mt-1 items-center">
+                      <div className="flex gap-3 sm:gap-2 justify-end sm:mt-1 items-center">
                         {cuentaTab === 'banco' && (
                           <label className="flex items-center gap-1 cursor-pointer" title={i.revisado ? 'Revisado contra extracto' : 'Marcar como revisado'}>
                             <input type="checkbox" checked={!!i.revisado} onChange={async e => {
@@ -975,7 +976,7 @@ function TabMovimientos() {
             <div className="space-y-2">
               {egrFiltrados.map(e => (
                 <div key={e.id} className={`border rounded-lg p-3 ${cuentaTab === 'banco' && e.revisado ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'}`}>
-                  <div className="flex items-start justify-between">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         {e.tipo === 'costo_financiero'
@@ -995,9 +996,9 @@ function TabMovimientos() {
                         {e.editor?.primer_nombre && `Editado: ${e.editor.primer_nombre} ${e.editor.primer_apellido}`}
                       </p>
                     </div>
-                    <div className="ml-2 text-right flex-shrink-0">
+                    <div className="flex items-center justify-between gap-3 border-t border-gray-100 pt-2 sm:block sm:border-0 sm:pt-0 sm:ml-2 sm:text-right flex-shrink-0">
                       <p className="text-sm font-bold text-red-700">{fmt(e.valor)}</p>
-                      <div className="flex gap-2 justify-end mt-1 items-center">
+                      <div className="flex gap-3 sm:gap-2 justify-end sm:mt-1 items-center">
                         {cuentaTab === 'banco' && (
                           <label className="flex items-center gap-1 cursor-pointer" title={e.revisado ? 'Revisado contra extracto' : 'Marcar como revisado'}>
                             <input type="checkbox" checked={!!e.revisado} onChange={async ev => {
@@ -1155,7 +1156,7 @@ function ConsultaMovimientoBanco() {
         <p className="text-sm text-red-400 text-center py-8">Error cargando datos</p>
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-4">
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-2 text-center">
               <p className="text-xs text-gray-500 mb-0.5">Saldo anterior</p>
               <p className="text-sm font-bold text-gray-700">{fmt(datos.saldoAnterior)}</p>
@@ -1437,10 +1438,10 @@ function TabConsultas() {
 
   return (
     <div>
-      <div className="flex gap-1 mb-5 bg-gray-100 rounded-lg p-1">
+      <div className="grid grid-cols-2 sm:flex gap-1 mb-5 bg-gray-100 rounded-lg p-1">
         {[{ key: 'aportes', label: 'Aportes consagrados' }, { key: 'banco', label: 'Movimiento banco' }, { key: 'concepto', label: 'Buscar concepto' }, { key: 'especie', label: 'Donaciones especie' }].map(s => (
           <button key={s.key} onClick={() => setSubtab(s.key)}
-            className={`flex-1 text-xs py-1.5 rounded-md font-medium transition-colors ${subtab === s.key ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+            className={`flex-1 px-2 text-xs py-2 sm:py-1.5 rounded-md font-medium transition-colors ${subtab === s.key ? 'bg-white text-blue-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
             {s.label}
           </button>
         ))}
@@ -1588,7 +1589,7 @@ function TabReportes() {
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {reportes.map(r => (
           <label key={r.key} className={`bg-white border rounded-xl p-3 flex gap-3 items-start cursor-pointer transition-colors ${seleccionados.includes(r.key) ? 'border-green-500 bg-green-50' : 'border-gray-200'}`}>
             <input type="checkbox" checked={seleccionados.includes(r.key)} onChange={() => toggleUno(r.key)}
@@ -1617,17 +1618,10 @@ export default function PanelFinanciero() {
   ]
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-6">
+    <div className="max-w-2xl lg:max-w-4xl mx-auto px-4 py-6">
       <h2 className="text-xl font-bold text-blue-800 mb-4">Módulo financiero</h2>
 
-      <div className="flex gap-1 mb-6 border-b border-gray-200">
-        {tabs.map(t => (
-          <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${tab === t.key ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Pestanas opciones={tabs} activa={tab} onCambiar={setTab} variante="subrayado" className="mb-6" />
 
       {tab === 'consultas' && <TabConsultas />}
       {tab === 'movimientos' && <TabMovimientos />}

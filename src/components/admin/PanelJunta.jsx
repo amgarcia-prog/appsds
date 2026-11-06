@@ -113,7 +113,7 @@ export default function PanelJunta() {
           {/* Requisitos */}
           <div>
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Verificación de requisitos</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className={`p-3 rounded-lg border ${typeof edad === 'number' && edad < 18 ? 'bg-red-50 border-red-200' : 'bg-green-50 border-green-200'}`}>
                 <p className="text-xs text-gray-500">Edad</p>
                 <p className="font-bold text-sm">{edad} años</p>

@@ -228,7 +228,7 @@ export default function DetalleRegistro({ registro, onVolver }) {
               <img src={datos.foto_url} alt="Foto" className="w-24 h-24 rounded-full object-cover border-2 border-blue-200" />
             </div>
           )}
-          <div className="grid grid-cols-2 gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <Campo label="Primer nombre" campo="primer_nombre" />
             <Campo label="Segundo nombre" campo="segundo_nombre" />
             <Campo label="Primer apellido" campo="primer_apellido" />
@@ -245,7 +245,7 @@ export default function DetalleRegistro({ registro, onVolver }) {
         {/* Contacto */}
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <h2 className="font-bold text-blue-800 mb-3">Contacto</h2>
-          <div className="grid grid-cols-2 gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <Campo label="Teléfono móvil" campo="telefono_movil" />
             <Campo label="Correo electrónico" campo="correo_electronico" tipo="email" />
             <div className="mb-3">
@@ -274,7 +274,7 @@ export default function DetalleRegistro({ registro, onVolver }) {
         {/* Académica y laboral */}
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <h2 className="font-bold text-blue-800 mb-3">Información académica y laboral</h2>
-          <div className="grid grid-cols-2 gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <Selector label="Nivel académico" campo="nivel_academico" opciones={NIVELES_ACADEMICOS} />
             <Campo label="Profesión" campo="profesion" />
             <Selector label="Ocupación" campo="ocupacion" opciones={OCUPACIONES} />
@@ -284,7 +284,7 @@ export default function DetalleRegistro({ registro, onVolver }) {
         {/* Médica */}
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <h2 className="font-bold text-blue-800 mb-3">Información médica</h2>
-          <div className="grid grid-cols-2 gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <Selector label="Tipo de sangre" campo="tipo_sangre" opciones={TIPOS_SANGRE} />
             <Campo label="EPS o sistema de salud" campo="eps_servicio" />
           </div>
@@ -295,7 +295,7 @@ export default function DetalleRegistro({ registro, onVolver }) {
         <div className="bg-white rounded-lg border border-gray-200 p-4">
           <h2 className="font-bold text-blue-800 mb-3">Información comunitaria</h2>
 
-          <div className="grid grid-cols-2 gap-x-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
             <Selector label="Tipo de servidor" campo="estado_consagracion" opciones={TIPOS_CONSAGRACION} capitalize />
             <Selector label="Cómo llegó a la comunidad" campo="como_llego_comunidad" opciones={COMO_LLEGO} />
 

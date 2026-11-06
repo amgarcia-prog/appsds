@@ -113,6 +113,32 @@ export default function PuntosServicio() {
 
   const deptos = DEPARTAMENTOS[form.pais] || []
 
+  const accionesPunto = (p) => (
+    <div className="flex gap-4 md:gap-3">
+      <button onClick={() => editar(p)}
+        className="text-blue-600 hover:underline text-xs font-medium">
+        Editar
+      </button>
+      {confirmEliminar === p.id ? (
+        <span className="flex items-center gap-3 md:gap-2">
+          <button onClick={() => eliminar(p.id)}
+            className="text-red-600 hover:underline text-xs font-medium">
+            Confirmar
+          </button>
+          <button onClick={() => setConfirmEliminar(null)}
+            className="text-gray-400 hover:underline text-xs">
+            Cancelar
+          </button>
+        </span>
+      ) : (
+        <button onClick={() => setConfirmEliminar(p.id)}
+          className="text-red-500 hover:underline text-xs">
+          Eliminar
+        </button>
+      )}
+    </div>
+  )
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       <h2 className="text-xl font-bold text-blue-800 mb-4">Puntos de Servicio</h2>
@@ -126,7 +152,7 @@ export default function PuntosServicio() {
         <h3 className="font-semibold text-gray-700 mb-4">
           {editandoId ? 'Editar punto de servicio' : 'Agregar nuevo punto de servicio'}
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-4">
           <div>
             <label className="block text-xs font-medium text-gray-600 mb-1">País *</label>
             <select value={form.pais}
@@ -188,7 +214,7 @@ export default function PuntosServicio() {
       </div>
 
       {/* Filtros */}
-      <div className="flex gap-3 mb-3">
+      <div className="flex flex-wrap gap-3 mb-3">
         <select value={filtroPais} onChange={e => setFiltroPais(e.target.value)}
           className="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500">
           <option value="">Todos los países</option>
@@ -196,7 +222,7 @@ export default function PuntosServicio() {
         </select>
         <input type="text" value={filtroCiudad} onChange={e => setFiltroCiudad(e.target.value)}
           placeholder="Filtrar por ciudad..."
-          className="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500" />
+          className="flex-1 min-w-40 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500" />
         <span className="text-sm text-gray-500 self-center">{puntosFiltrados.length} punto(s)</span>
       </div>
 
@@ -204,63 +230,66 @@ export default function PuntosServicio() {
       {cargando ? (
         <div className="text-center py-8 text-gray-400">Cargando...</div>
       ) : (
-        <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">País</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Ciudad</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre del punto</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Estado</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {puntosFiltrados.length === 0 ? (
-                <tr><td colSpan={5} className="text-center py-8 text-gray-400">No hay puntos</td></tr>
-              ) : puntosFiltrados.map(p => (
-                <tr key={p.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-600">{p.pais}</td>
-                  <td className="px-4 py-3">
-                    <p className="text-gray-700">{p.ciudad}</p>
-                    {p.departamento && <p className="text-xs text-gray-400">{p.departamento}</p>}
-                  </td>
-                  <td className="px-4 py-3 text-gray-800">{p.nombre}</td>
-                  <td className="px-4 py-3">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.activo ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                      {p.activo ? 'Activo' : 'Inactivo'}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-3">
-                      <button onClick={() => editar(p)}
-                        className="text-blue-600 hover:underline text-xs font-medium">
-                        Editar
-                      </button>
-                      {confirmEliminar === p.id ? (
-                        <span className="flex items-center gap-2">
-                          <button onClick={() => eliminar(p.id)}
-                            className="text-red-600 hover:underline text-xs font-medium">
-                            Confirmar
-                          </button>
-                          <button onClick={() => setConfirmEliminar(null)}
-                            className="text-gray-400 hover:underline text-xs">
-                            Cancelar
-                          </button>
-                        </span>
-                      ) : (
-                        <button onClick={() => setConfirmEliminar(p.id)}
-                          className="text-red-500 hover:underline text-xs">
-                          Eliminar
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <>
+        {/* Celular: tarjetas */}
+        <div className="md:hidden space-y-2">
+          {puntosFiltrados.length === 0 ? (
+            <div className="text-center py-8 text-gray-400 bg-white rounded-lg border border-gray-200">No hay puntos</div>
+          ) : puntosFiltrados.map(p => (
+            <div key={p.id} className="bg-white rounded-lg border border-gray-200 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-medium text-gray-800 text-sm">{p.nombre}</p>
+                  <p className="text-xs text-gray-500">{[p.ciudad, p.departamento, p.pais].filter(Boolean).join(', ')}</p>
+                </div>
+                <span className={`shrink-0 px-2 py-1 rounded-full text-xs font-medium ${p.activo ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                  {p.activo ? 'Activo' : 'Inactivo'}
+                </span>
+              </div>
+              <div className="mt-3 pt-3 border-t border-gray-100">{accionesPunto(p)}</div>
+            </div>
+          ))}
         </div>
+
+        {/* Tablet y escritorio: tabla */}
+        <div className="hidden md:block bg-white rounded-lg border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm [&_th]:whitespace-nowrap">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">País</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Ciudad</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Nombre del punto</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Estado</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-600">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {puntosFiltrados.length === 0 ? (
+                  <tr><td colSpan={5} className="text-center py-8 text-gray-400">No hay puntos</td></tr>
+                ) : puntosFiltrados.map(p => (
+                  <tr key={p.id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-gray-600">{p.pais}</td>
+                    <td className="px-4 py-3">
+                      <p className="text-gray-700">{p.ciudad}</p>
+                      {p.departamento && <p className="text-xs text-gray-400">{p.departamento}</p>}
+                    </td>
+                    <td className="px-4 py-3 text-gray-800">{p.nombre}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${p.activo ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                        {p.activo ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {accionesPunto(p)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        </>
       )}
     </div>
   )

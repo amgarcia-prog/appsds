@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import API_URL from '../../config.js'
+import Pestanas from '../ui/Pestanas'
 
 const VACIO = { titulo: '', archivo_url: '' }
 const H = () => ({ 'x-miembro-id': JSON.parse(localStorage.getItem('miembro_sesion') || '{}').id })
@@ -261,16 +262,8 @@ export default function PanelLectioServicio() {
       <h2 className="text-xl font-bold text-blue-800 mb-1">Lectio del Servicio</h2>
       <p className="text-xs text-gray-500 mb-4">Lo que agregues aquí aparece automáticamente en la Biblioteca de la página web.</p>
 
-      <div className="flex gap-2 mb-6 border-b border-gray-200">
-        <button onClick={() => setTab('lectio')}
-          className={`text-sm px-3 py-2 border-b-2 ${tab === 'lectio' ? 'border-blue-600 text-blue-800 font-medium' : 'border-transparent text-gray-500'}`}>
-          Lectios
-        </button>
-        <button onClick={() => setTab('equipo')}
-          className={`text-sm px-3 py-2 border-b-2 ${tab === 'equipo' ? 'border-blue-600 text-blue-800 font-medium' : 'border-transparent text-gray-500'}`}>
-          Equipo
-        </button>
-      </div>
+      <Pestanas opciones={[{ key: 'lectio', label: 'Lectios' }, { key: 'equipo', label: 'Equipo' }]}
+        activa={tab} onCambiar={setTab} variante="subrayado" className="mb-6" />
 
       {tab === 'lectio' && <TabLectio />}
       {tab === 'equipo' && <TabEquipo />}

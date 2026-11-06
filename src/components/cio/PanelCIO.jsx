@@ -281,37 +281,39 @@ export default function PanelCIO() {
               {productos.length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-6">Sin productos registrados</p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Concepto</th>
-                      <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">Valor</th>
-                      <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">H. estimadas</th>
-                      <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">H. consumidas</th>
-                      <th className="px-4 py-2"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {productos.map(prod => {
-                      const horasProd = parseFloat(horasTotal((proyectoSel.cio_registros_tiempo || []).filter(r => r.producto_id === prod.id)))
-                      const excedido = prod.horas_estimadas && horasProd > prod.horas_estimadas
-                      return (
-                        <tr key={prod.id}>
-                          <td className="px-4 py-2 text-gray-800 font-medium">{prod.concepto}</td>
-                          <td className="px-4 py-2 text-right text-blue-700 font-medium">{fmt(prod.valor)}</td>
-                          <td className="px-4 py-2 text-right text-gray-500">{prod.horas_estimadas ? `${prod.horas_estimadas}h` : '—'}</td>
-                          <td className={`px-4 py-2 text-right font-medium ${excedido ? 'text-red-600' : 'text-purple-600'}`}>
-                            {horasProd}h{excedido ? ' ⚠️' : ''}
-                          </td>
-                          <td className="px-4 py-2 text-right">
-                            <button onClick={() => setModalProducto(prod)} className="text-xs text-blue-500 hover:underline mr-2">Editar</button>
-                            <button onClick={() => eliminarProducto(prod.id)} className="text-xs text-red-500 hover:underline">✕</button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm [&_th]:whitespace-nowrap">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Concepto</th>
+                        <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">Valor</th>
+                        <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">H. estimadas</th>
+                        <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">H. consumidas</th>
+                        <th className="px-4 py-2"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {productos.map(prod => {
+                        const horasProd = parseFloat(horasTotal((proyectoSel.cio_registros_tiempo || []).filter(r => r.producto_id === prod.id)))
+                        const excedido = prod.horas_estimadas && horasProd > prod.horas_estimadas
+                        return (
+                          <tr key={prod.id}>
+                            <td className="px-4 py-2 text-gray-800 font-medium">{prod.concepto}</td>
+                            <td className="px-4 py-2 text-right text-blue-700 font-medium">{fmt(prod.valor)}</td>
+                            <td className="px-4 py-2 text-right text-gray-500">{prod.horas_estimadas ? `${prod.horas_estimadas}h` : '—'}</td>
+                            <td className={`px-4 py-2 text-right font-medium ${excedido ? 'text-red-600' : 'text-purple-600'}`}>
+                              {horasProd}h{excedido ? ' ⚠️' : ''}
+                            </td>
+                            <td className="px-4 py-2 text-right">
+                              <button onClick={() => setModalProducto(prod)} className="text-xs text-blue-500 hover:underline mr-2">Editar</button>
+                              <button onClick={() => eliminarProducto(prod.id)} className="text-xs text-red-500 hover:underline">✕</button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
 
@@ -390,29 +392,31 @@ export default function PanelCIO() {
               {(proyectoSel.cio_items_facturacion || []).length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-6">Sin registros de facturación</p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Descripción</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Fecha</th>
-                      <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">Valor</th>
-                      <th className="px-4 py-2"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {proyectoSel.cio_items_facturacion.map(item => (
-                      <tr key={item.id}>
-                        <td className="px-4 py-2 text-gray-700">{item.descripcion || '—'}</td>
-                        <td className="px-4 py-2 text-gray-500">{fmtFecha(item.fecha_facturacion)}</td>
-                        <td className="px-4 py-2 text-right font-medium text-green-700">{fmt(item.valor_facturado)}</td>
-                        <td className="px-4 py-2 text-right">
-                          <button onClick={() => setModalItem(item)} className="text-xs text-blue-500 hover:underline mr-2">Editar</button>
-                          <button onClick={() => eliminarItem(item.id)} className="text-xs text-red-500 hover:underline">✕</button>
-                        </td>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm [&_th]:whitespace-nowrap">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Descripción</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Fecha</th>
+                        <th className="text-right px-4 py-2 text-xs font-medium text-gray-500">Valor</th>
+                        <th className="px-4 py-2"></th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {proyectoSel.cio_items_facturacion.map(item => (
+                        <tr key={item.id}>
+                          <td className="px-4 py-2 text-gray-700">{item.descripcion || '—'}</td>
+                          <td className="px-4 py-2 text-gray-500">{fmtFecha(item.fecha_facturacion)}</td>
+                          <td className="px-4 py-2 text-right font-medium text-green-700">{fmt(item.valor_facturado)}</td>
+                          <td className="px-4 py-2 text-right">
+                            <button onClick={() => setModalItem(item)} className="text-xs text-blue-500 hover:underline mr-2">Editar</button>
+                            <button onClick={() => eliminarItem(item.id)} className="text-xs text-red-500 hover:underline">✕</button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
 
@@ -430,38 +434,40 @@ export default function PanelCIO() {
               {(proyectoSel.cio_registros_tiempo || []).length === 0 ? (
                 <p className="text-sm text-gray-400 text-center py-6">Sin registros de tiempo</p>
               ) : (
-                <table className="w-full text-sm">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Fecha</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Horario</th>
-                      <th className="text-center px-4 py-2 text-xs font-medium text-gray-500">Horas</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Producto</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Con quién</th>
-                      <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Actividad</th>
-                      <th className="px-4 py-2"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {[...(proyectoSel.cio_registros_tiempo || [])].sort((a, b) => b.fecha.localeCompare(a.fecha)).map(r => {
-                      const prod = productos.find(p => p.id === r.producto_id)
-                      return (
-                        <tr key={r.id}>
-                          <td className="px-4 py-2 text-gray-500 whitespace-nowrap">{fmtFecha(r.fecha)}</td>
-                          <td className="px-4 py-2 text-gray-500 whitespace-nowrap">{r.hora_inicio} – {r.hora_fin}</td>
-                          <td className="px-4 py-2 text-center font-medium text-purple-700">{r.horas}h</td>
-                          <td className="px-4 py-2 text-xs text-blue-700">{prod ? prod.concepto : '—'}</td>
-                          <td className="px-4 py-2 text-gray-700">{r.con_quien || '—'}</td>
-                          <td className="px-4 py-2 text-gray-700 max-w-xs truncate">{r.actividad || '—'}</td>
-                          <td className="px-4 py-2 text-right whitespace-nowrap">
-                            <button onClick={() => setModalTiempo(r)} className="text-xs text-blue-500 hover:underline mr-2">Editar</button>
-                            <button onClick={() => eliminarTiempo(r.id)} className="text-xs text-red-500 hover:underline">✕</button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm [&_th]:whitespace-nowrap">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Fecha</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Horario</th>
+                        <th className="text-center px-4 py-2 text-xs font-medium text-gray-500">Horas</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Producto</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Con quién</th>
+                        <th className="text-left px-4 py-2 text-xs font-medium text-gray-500">Actividad</th>
+                        <th className="px-4 py-2"></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {[...(proyectoSel.cio_registros_tiempo || [])].sort((a, b) => b.fecha.localeCompare(a.fecha)).map(r => {
+                        const prod = productos.find(p => p.id === r.producto_id)
+                        return (
+                          <tr key={r.id}>
+                            <td className="px-4 py-2 text-gray-500 whitespace-nowrap">{fmtFecha(r.fecha)}</td>
+                            <td className="px-4 py-2 text-gray-500 whitespace-nowrap">{r.hora_inicio} – {r.hora_fin}</td>
+                            <td className="px-4 py-2 text-center font-medium text-purple-700">{r.horas}h</td>
+                            <td className="px-4 py-2 text-xs text-blue-700">{prod ? prod.concepto : '—'}</td>
+                            <td className="px-4 py-2 text-gray-700">{r.con_quien || '—'}</td>
+                            <td className="px-4 py-2 text-gray-700 max-w-xs truncate">{r.actividad || '—'}</td>
+                            <td className="px-4 py-2 text-right whitespace-nowrap">
+                              <button onClick={() => setModalTiempo(r)} className="text-xs text-blue-500 hover:underline mr-2">Editar</button>
+                              <button onClick={() => eliminarTiempo(r.id)} className="text-xs text-red-500 hover:underline">✕</button>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           </>
