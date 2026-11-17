@@ -104,6 +104,7 @@ export default function PanelFormacion({ embebido = false }) {
   const subirActa = async (archivo) => {
     if (!archivo) return
     setSubiendoActa(true)
+    setMensaje('')
     try {
       const formData = new FormData()
       formData.append('archivo', archivo)
@@ -112,7 +113,12 @@ export default function PanelFormacion({ embebido = false }) {
       const res = await fetch(`${API_URL}/api/upload`, { method: 'POST', body: formData })
       const data = await res.json()
       if (data.ok) setActaUrl(data.url)
-    } catch (e) { console.error(e) }
+      else { setMensaje(`❌ ${data.mensaje || 'No se pudo subir el acta'}`); setTimeout(() => setMensaje(''), 6000) }
+    } catch (e) {
+      console.error(e)
+      setMensaje('❌ No se pudo subir el acta — revisa tu conexión e intenta de nuevo')
+      setTimeout(() => setMensaje(''), 6000)
+    }
     setSubiendoActa(false)
   }
 
