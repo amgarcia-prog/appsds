@@ -1490,19 +1490,25 @@ function ConsultaDonacionesEspecie() {
 }
 
 function TabConsultas() {
+  const hoy = new Date().toISOString().slice(0, 10)
+  const primerDiaMes = `${anioActual}-${String(mesActual).padStart(2,'0')}-01`
   const [subtab, setSubtab] = useState('aportes')
   const [providentes, setProvidentes] = useState([])
-  const [anio, setAnio] = useState(anioActual)
+  const [desde, setDesde] = useState(primerDiaMes)
+  const [hasta, setHasta] = useState(hoy)
   const [aportes, setAportes] = useState([])
   const [cargando, setCargando] = useState(false)
+  const [consultado, setConsultado] = useState(false)
   const [expandido, setExpandido] = useState({})
 
   useEffect(() => {
     fetch(`${API_URL}/api/financiero/providentes`, { headers: H() }).then(r => r.json()).then(d => setProvidentes(Array.isArray(d) ? d : []))
   }, [])
 
-  useEffect(() => {
+  const consultarAportes = () => {
+    if (!desde || !hasta) return
     setCargando(true)
+    setConsultado(true)
     const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
     const mesIdx = (m) => {
       if (!m) return 999
@@ -1511,7 +1517,7 @@ function TabConsultas() {
       const yr = parts[1] ? parseInt(parts[1]) : 0
       return yr * 100 + idx
     }
-    fetch(`${API_URL}/api/financiero/consulta/aportes-benefactor?anio=${anio}`, { headers: H() })
+    fetch(`${API_URL}/api/financiero/consulta/aportes-benefactor?desde=${desde}&hasta=${hasta}`, { headers: H() })
       .then(r => r.json()).catch(() => [])
       .then(data => {
         const lista = Array.isArray(data) ? data : []
@@ -1519,7 +1525,7 @@ function TabConsultas() {
         setAportes(lista)
         setCargando(false)
       })
-  }, [anio])
+  }
 
   const porBenefactor = aportes.reduce((acc, a) => {
     const key = a.providente_id || a.providente_otro || 'sin_nombre'
@@ -1551,23 +1557,33 @@ function TabConsultas() {
 
       {subtab === 'banco' ? <ConsultaMovimientoBanco /> : subtab === 'concepto' ? <ConsultaBusquedaConcepto /> : subtab === 'punto' ? <ConsultaPuntoServicio /> : subtab === 'especie' ? <ConsultaDonacionesEspecie /> : <>
 
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-blue-800 text-base">Aportes consagrados {anio}</h3>
-        <select value={anio} onChange={e => setAnio(Number(e.target.value))}
-          className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
-          {[anioActual-2, anioActual-1, anioActual].map(a => <option key={a} value={a}>{a}</option>)}
-        </select>
+      <h3 className="font-bold text-blue-800 text-base mb-3">Aportes consagrados</h3>
+      <div className="flex gap-2 mb-4 items-end">
+        <div className="flex-1">
+          <label className="block text-xs text-gray-500 mb-0.5">Desde</label>
+          <input type="date" value={desde} onChange={e => setDesde(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div className="flex-1">
+          <label className="block text-xs text-gray-500 mb-0.5">Hasta</label>
+          <input type="date" value={hasta} onChange={e => setHasta(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <button onClick={consultarAportes} disabled={cargando}
+          className="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-50">
+          {cargando ? '...' : 'Consultar'}
+        </button>
       </div>
 
-      {cargando ? (
+      {!consultado ? null : cargando ? (
         <p className="text-sm text-gray-400 text-center py-8">Cargando...</p>
       ) : grupos.length === 0 ? (
-        <p className="text-sm text-gray-400 text-center py-8">Sin aportes registrados en {anio}</p>
+        <p className="text-sm text-gray-400 text-center py-8">Sin aportes registrados en este período</p>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 mb-4">
             <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
-              <p className="text-xs text-green-600 mb-1">Total {anio}</p>
+              <p className="text-xs text-green-600 mb-1">Total del período</p>
               <p className="text-base font-bold text-green-700">{fmt(totalGeneral)}</p>
             </div>
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
