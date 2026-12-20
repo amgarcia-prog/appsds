@@ -144,6 +144,9 @@ function TabProvidentes() {
   const [form, setForm] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
+  const [buscandoMiembro, setBuscandoMiembro] = useState(false)
+  const [qMiembro, setQMiembro] = useState('')
+  const [resultadosMiembro, setResultadosMiembro] = useState([])
 
   const msg = (m) => { setMensaje(m); setTimeout(() => setMensaje(''), 3000) }
 
@@ -156,6 +159,21 @@ function TabProvidentes() {
 
   const abrirNuevo = () => setForm({ numero_identificacion: '', nombre: '', telefono: '', direccion: '', correo: '' })
   const abrirEditar = (p) => setForm({ ...p })
+
+  const abrirDesdeMiembro = () => { setBuscandoMiembro(true); setQMiembro(''); setResultadosMiembro([]) }
+
+  const buscarMiembro = async (texto) => {
+    setQMiembro(texto)
+    if (!texto.trim()) return setResultadosMiembro([])
+    const data = await fetch(`${API_URL}/api/financiero/buscar-miembro-providente?q=${encodeURIComponent(texto.trim())}`, { headers: H() })
+      .then(r => r.json()).catch(() => [])
+    setResultadosMiembro(Array.isArray(data) ? data : [])
+  }
+
+  const elegirMiembro = (m) => {
+    setForm({ numero_identificacion: m.numero_identificacion, nombre: m.nombre, telefono: m.telefono, direccion: m.direccion, correo: m.correo })
+    setBuscandoMiembro(false)
+  }
 
   const guardar = async () => {
     if (!form.numero_identificacion || !form.nombre) return msg('Cédula y nombre son requeridos')
@@ -181,9 +199,37 @@ function TabProvidentes() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-bold text-blue-800 text-base">Providentes</h3>
-        <button onClick={abrirNuevo} className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">+ Nuevo</button>
+        <div className="flex gap-2">
+          <button onClick={abrirDesdeMiembro} className="text-sm border border-blue-600 text-blue-700 px-3 py-1.5 rounded-lg hover:bg-blue-50">Desde un hermano registrado</button>
+          <button onClick={abrirNuevo} className="text-sm bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700">+ Nuevo</button>
+        </div>
       </div>
       {mensaje && <p className="text-sm text-center py-2 bg-white border rounded-lg mb-3">{mensaje}</p>}
+
+      {buscandoMiembro && (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+          <div className="flex items-center justify-between mb-3">
+            <p className="font-semibold text-blue-800 text-sm">Buscar hermano registrado</p>
+            <button onClick={() => setBuscandoMiembro(false)} className="text-xs text-gray-500 hover:text-gray-700">Cancelar</button>
+          </div>
+          <input value={qMiembro} onChange={e => buscarMiembro(e.target.value)} autoFocus
+            placeholder="Nombre, apellido o cédula..."
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          {qMiembro.trim() && (
+            <div className="mt-3 space-y-1.5">
+              {resultadosMiembro.length === 0 ? (
+                <p className="text-xs text-gray-400 text-center py-2">Sin resultados</p>
+              ) : resultadosMiembro.map(m => (
+                <button key={m.numero_identificacion} onClick={() => elegirMiembro(m)}
+                  className="w-full text-left bg-white border border-gray-200 rounded-lg px-3 py-2 hover:bg-blue-50">
+                  <p className="text-sm font-medium text-gray-800">{m.nombre}</p>
+                  <p className="text-xs text-gray-400">{m.numero_identificacion}{m.telefono ? ` · ${m.telefono}` : ''}{!m.telefono && !m.correo ? ' · sin teléfono ni correo registrado' : ''}</p>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {form && (
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
